@@ -1,77 +1,111 @@
+<div align="center">
+
 # Blood Bank Management System
 
-A full-stack web application for managing blood donation and distribution. It connects three groups on one platform: blood donors, hospitals and blood bank administrators.
+**A full-stack web platform that connects blood donors, hospitals and blood bank administrators, from donor registration to emergency alerts.**
+
+![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0-6DB33F?style=for-the-badge)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?style=for-the-badge)
+
+</div>
+
+---
 
 ## Overview
 
-Many blood banks still track donors, stock and hospital requests manually or across separate spreadsheets, which slows down the response when blood is urgently needed. This system centralises that work:
+Blood banks often track donors, stock and hospital requests on paper or in disconnected spreadsheets, which slows things down when blood is needed urgently. This system brings all three groups onto one platform:
 
-- **Donors** register, check their donation eligibility, book appointments and blood camps, and receive emergency requests.
-- **Hospitals** submit blood requests by blood group, quantity and urgency, and track each request until delivery.
-- **Administrators** manage blood inventory, approve requests, verify hospitals and notify eligible donors during emergencies.
+- **Donors** register, check their eligibility, book donation appointments and blood camps, and receive emergency alerts.
+- **Hospitals** request blood by group, quantity and urgency, and follow each request to delivery.
+- **Admins** manage inventory, approve requests, verify hospitals and send targeted emergency alerts to eligible donors.
 
-## Features
+## Key Features
 
-- Donor registration, profiles and donation history
-- Automatic eligibility check based on a 56-day interval between donations
-- Appointment and blood camp booking with admin approval
-- Blood unit inventory with collection and expiry dates, stock levels by blood group and low-stock alerts
-- Hospital blood requests with urgency levels (Low, Medium, High, Critical) and status tracking
-- Emergency notifications to eligible donors by blood group and location, through in-app notifications, email and SMS (Twilio)
-- Donor help chatbot with saved conversation history
-- Admin dashboard with statistics, hospital verification, donor records and PDF report export
-
-## Technologies
-
-| Layer | Technologies |
+| Area | What it does |
 |---|---|
-| Backend | Java 17, Spring Boot 4 (Web MVC, Data JPA, Mail), Maven |
-| Frontend | React 19, React Router, Axios, jsPDF |
-| Database | MySQL 8 |
-| Integrations | SMTP email, Twilio SMS |
+| Donor portal | Registration, profile, donation history, automatic 56-day eligibility check |
+| Appointments & camps | Book donation appointments and blood-camp slots; admins approve or reject |
+| Hospital requests | Requests with urgency levels (Low → Critical) and status tracking (Pending → Approved → Delivered) |
+| Blood inventory | Blood units with collection and expiry dates, stock by blood group, low-stock alerts |
+| Emergency alerts | Notify eligible donors by blood group and location through in-app notifications, email and SMS (Twilio) |
+| Chatbot | Built-in assistant for common donor questions, with saved chat history |
+| Admin dashboard | Statistics, hospital verification, donor records, admin management, PDF report export |
 
-The backend follows a layered architecture (Controller, Service, Repository, Model) and exposes a REST API consumed by the React frontend.
+## Tech Stack
 
-## Getting started
+- **Backend:** Java 17, Spring Boot 4 (Web MVC, Data JPA, Mail), Maven
+- **Frontend:** React 19, React Router 7, Axios, jsPDF
+- **Database:** MySQL 8
+- **Integrations:** Gmail SMTP (email), Twilio (SMS)
 
-### Requirements
+## Architecture
 
-- JDK 17 or later
-- Node.js 18 or later
-- MySQL 8
+```
+React frontend (:3000)  ──REST/JSON──▶  Spring Boot API (:8080)  ──JPA──▶  MySQL (:3306)
+                                               │
+                                               ├── Email (SMTP)
+                                               └── SMS (Twilio)
+```
 
-### Backend
+The backend follows a layered structure: `Controller → Service → Repository → Model`.
 
-~~~bash
+## Getting Started
+
+### Prerequisites
+- JDK 17+
+- Node.js 18+ and npm
+- MySQL 8+
+
+### 1. Backend
+
+```bash
 cd backend
+
+# Database settings (defaults: localhost, user "root", database "blood_bank")
 export DB_USERNAME=root
 export DB_PASSWORD=your_mysql_password
-./mvnw spring-boot:run
-~~~
 
-On Windows, use `mvnw.cmd spring-boot:run`. The API starts at `http://localhost:8080` and creates the `blood_bank` database on first run. To create the initial administrator accounts, run `backend/setup-admins.sql` (see [docs/ADMIN_LOGIN_SETUP.md](docs/ADMIN_LOGIN_SETUP.md)).
+./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
+```
 
-### Frontend
+The API starts on **http://localhost:8080**. The `blood_bank` database is created on first run.
+To create the first admin accounts, run `backend/setup-admins.sql` (see [docs/ADMIN_LOGIN_SETUP.md](docs/ADMIN_LOGIN_SETUP.md)).
 
-~~~bash
+### 2. Frontend
+
+```bash
 cd frontend
 npm install
 npm start
-~~~
+```
 
-The application opens at `http://localhost:3000`.
+The app opens on **http://localhost:3000**.
 
-### Optional configuration
+### Optional: email and SMS
+Email and SMS alerts are optional. See [docs/EMAIL_SETUP_GUIDE.md](docs/EMAIL_SETUP_GUIDE.md) and set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_PHONE_NUMBER` for SMS.
 
-Email and SMS notifications are optional. See [docs/EMAIL_SETUP_GUIDE.md](docs/EMAIL_SETUP_GUIDE.md) for email, and set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_PHONE_NUMBER` to enable SMS.
+## Project Structure
 
-## Project structure
-
-~~~
-backend/    Spring Boot REST API (controllers, services, repositories, models)
-frontend/   React application (pages, components, API services, utilities)
-docs/       API reference and feature documentation
-~~~
+```
+blood-bank-management-system/
+├── backend/                     # Spring Boot REST API
+│   └── src/main/java/backend/
+│       ├── Config/              # CORS / web config
+│       ├── Controller/          # REST endpoints
+│       ├── Service/             # Business logic (eligibility, alerts, email, SMS, chatbot)
+│       ├── Repository/          # Spring Data JPA repositories
+│       └── Model/               # Entities and enums
+├── frontend/                    # React app
+│   └── src/
+│       ├── components/          # Header, Sidebar, Footer, Chatbot
+│       ├── componet/            # Dashboards, login, registration, profile
+│       ├── pages/               # Public pages and admin pages
+│       ├── services/            # API clients
+│       └── utils/               # Validators, helpers, export
+└── docs/                        # API reference and feature guides
+```
 
 ## Documentation
 
@@ -79,11 +113,13 @@ docs/       API reference and feature documentation
 - [System workflows](docs/SYSTEM_WORKFLOW.md)
 - [Emergency notification system](docs/EMERGENCY_NOTIFICATION_SYSTEM.md)
 - [Chatbot API](docs/CHATBOT_API.md)
+- [Quick start guide](docs/QUICK_START_GUIDE.md)
 
 ## Author
 
-Saveen Thathsara · [GitHub](https://github.com/SThathsara-u) · [LinkedIn](https://www.linkedin.com/in/saveen-thathsara-715a5b21a)
+**Saveen Thathsara**
+[GitHub](https://github.com/SThathsara-u) · [LinkedIn](https://www.linkedin.com/in/saveen-thathsara-715a5b21a)
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
